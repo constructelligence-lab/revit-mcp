@@ -354,6 +354,7 @@ or endorsed by Autodesk.
 
 ## Related on constructelligence.co
 
+- [bim2data](https://github.com/constructelligence-lab/bim2data): export IFC from Revit with this server, then convert it to Excel, SQLite and a quantity take-off with MasterFormat codes, cost estimates and data-quality checks.
 - [open models, datasets and tools](https://constructelligence.co/open-source/)
 - [construction intelligence, defined](https://constructelligence.co/guides/construction-intelligence/)
 
