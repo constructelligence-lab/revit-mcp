@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: If you use or adapt this work, please cite it as below.
+type: software
+title: "Revit MCP server"
+abstract: "Revit MCP server for Claude, Cursor and any MCP client: query the open BIM model, photoreal renders with Blender, PDF, IFC and glTF export. Read-only until writes are allowed."
+authors:
+  - name: Constructelligence
+    website: https://constructelligence.co
+repository-code: https://github.com/constructelligence-lab/revit-mcp
+url: https://constructelligence.co
+license: MIT
+version: 0.3.0
+date-released: 2026-11-20
+keywords:
+  - "revit"
+  - "mcp"
+  - "bim"
+  - "ifc"
+  - "autodesk revit"
+  - "claude"
