@@ -81,7 +81,8 @@ class Canvas:
         self.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" {attrs}/>')
 
     def card(self, x, y, w, h, r=20, fill=None):
-        self.rect(x, y, w, h, r, fill=fill, stroke=self.t["edge"], shadow=True)
+        # Default cards: soft vertical fill and a gradient hairline (lit top edge in dark mode).
+        self.rect(x, y, w, h, r, fill=fill or "url(#cf)", stroke="url(#ce)", shadow=True)
 
     def dot(self, cx, cy, r, color):
         self.add(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{color}"/>')
@@ -123,23 +124,40 @@ class Canvas:
 
     # output -------------------------------------------------------------------------------------------------
     def svg(self) -> str:
-        t = self.t
+        t, dark = self.t, self.name == "dark"
+        # kit v2: layered shadow, gradient card fill and hairline, faint two-colour glow behind everything.
+        a1, a2 = (0.55, 0.6) if dark else (0.075, 0.06)
+        glow = (0.2, 0.12) if dark else (0.07, 0.05)
+        card_top, card_bot = (("#323234", "#28282a") if dark else ("#ffffff", "#fcfcfd"))
+        edge_top, edge_bot = (("#5a5a5e", "#323234") if dark else ("#e3e3e8", "#d6d6dc"))
         head = (
             f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.w} {self.h}" width="{self.w}" height="{self.h}" role="img" aria-labelledby="t d">'
             f'<title id="t">{esc(self.title)}</title><desc id="d">{esc(self.desc)}</desc>'
             f'<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{t["bg0"]}"/><stop offset="1" stop-color="{t["bg1"]}"/></linearGradient>'
-            f'<filter id="sh" x="-8%" y="-8%" width="116%" height="128%"><feDropShadow dx="0" dy="3" stdDeviation="7" flood-color="#000" flood-opacity="{t["shadow"]}"/></filter>'
+            f'<radialGradient id="g1" cx="0.12" cy="0" r="0.75"><stop offset="0" stop-color="{t["blue"]}" stop-opacity="{glow[0]}"/><stop offset="1" stop-color="{t["blue"]}" stop-opacity="0"/></radialGradient>'
+            f'<radialGradient id="g2" cx="0.95" cy="0.05" r="0.6"><stop offset="0" stop-color="{t["purple"]}" stop-opacity="{glow[1]}"/><stop offset="1" stop-color="{t["purple"]}" stop-opacity="0"/></radialGradient>'
+            f'<linearGradient id="cf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{card_top}"/><stop offset="1" stop-color="{card_bot}"/></linearGradient>'
+            f'<linearGradient id="ce" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{edge_top}"/><stop offset="1" stop-color="{edge_bot}"/></linearGradient>'
+            f'<filter id="sh" x="-10%" y="-12%" width="120%" height="140%">'
+            f'<feGaussianBlur in="SourceAlpha" stdDeviation="14" result="b1"/><feOffset in="b1" dy="10" result="o1"/>'
+            f'<feComponentTransfer in="o1" result="s1"><feFuncA type="linear" slope="{a1}"/></feComponentTransfer>'
+            f'<feGaussianBlur in="SourceAlpha" stdDeviation="1" result="b2"/><feOffset in="b2" dy="1" result="o2"/>'
+            f'<feComponentTransfer in="o2" result="s2"><feFuncA type="linear" slope="{a2}"/></feComponentTransfer>'
+            f'<feMerge><feMergeNode in="s1"/><feMergeNode in="s2"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
             + "".join(self.defs)
             + "</defs>"
             f'<rect width="{self.w}" height="{self.h}" rx="{self.radius}" fill="url(#bg)"/>'
+            f'<rect width="{self.w}" height="{self.h}" rx="{self.radius}" fill="url(#g1)"/>'
+            f'<rect width="{self.w}" height="{self.h}" rx="{self.radius}" fill="url(#g2)"/>'
             f'<rect x=".5" y=".5" width="{self.w - 1}" height="{self.h - 1}" rx="{self.radius}" fill="none" stroke="{t["edge"]}"/>'
         )
         return head + "".join(self.parts) + "</svg>\n"
 
 
 def header(c: Canvas, title: str, subtitle: str, x=56, y=82, size=40):
-    c.text(x, y, title, size, 700, c.t["text"], spacing=-0.5)
-    c.text(x, y + 34, subtitle, 18, 400, c.t["sub"])
+    # Display type: tight tracking on the title, as Apple sets large headlines.
+    c.text(x, y, title, size, 700, c.t["text"], spacing=round(-size * 0.022, 2))
+    c.text(x, y + 34, subtitle, 18, 400, c.t["sub"], spacing=-0.1)
 
 
 def build(out: Path, name: str, make, *args):
@@ -300,10 +318,125 @@ def tool_groups(path):
     return [("Model and structure", "blue", model), ("Pictures", "orange", pictures), ("Export", "green", export), ("Writes, gated and previewed", "red", writes)]
 
 
+def _msg(c, x1, x2, y, color, label, num=None, dashed=False, mono=True):
+    """A sequence-diagram message from lifeline x1 to x2 at height y, labelled above (or on a pill if dashed)."""
+    t = c.t
+    d = 1 if x2 > x1 else -1
+    a, b = x1 + d * 8, x2 - d * 8
+    dash = ' stroke-dasharray="5 6"' if dashed else ""
+    c.add(f'<line x1="{a}" y1="{y}" x2="{b - d * 2}" y2="{y}" stroke="{color}" stroke-width="2" stroke-linecap="round"{dash}/>')
+    c.add(f'<path d="M{b - d * 8} {y - 5} L{b} {y} L{b - d * 8} {y + 5}" fill="none" stroke="{color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>')
+    mid = (a + b) / 2
+    if dashed:
+        c.pill(mid, y - 14, label, ink(c, color), 12.5, 500, mono, pad=14, h=28, anchor="middle", fill=t["card"])
+    else:
+        c.text(mid, y - 12, label, 12.5, 500, t["text"], "middle", mono)
+    if num is not None:
+        cx = a + d * 16
+        c.dot(cx, y, 11, color)
+        c.text(cx, y + 4.5, str(num), 12, 700, "#ffffff", "middle")
+
+
+def make_call_path(theme):
+    W, H = 1200, 846
+    c = Canvas(W, H, theme, "What happens on one tool call",
+               "A sequence diagram. A read goes from the AI client to the MCP server, to the Revit add-in, onto Revit's own thread, "
+               "and Revit's own JSON comes back uncached. A write is refused unless both gates are open (--allow-writes on the server, "
+               "allowWrites in the add-in); its first call returns a preview with applied false; only a second call with apply true runs "
+               "one transaction, undone with one Ctrl+Z. A request that times out is abandoned and skipped later, so it cannot apply late.")
+    t = c.t
+    header(c, "What happens on one tool call",
+           "The same path for every read. A write adds two gates and a transaction, and never happens by accident.")
+    cols = [("AI client", "Claude, Cursor, VS Code", "purple"), ("MCP server", "Node.js · gate 1 · timeout", "blue"),
+            ("Revit add-in", "Loopback queue · gate 2", "indigo"), ("Revit", "Its own thread", "green")]
+    cw = 232
+    xs = [56 + cw / 2 + i * (1088 - cw) / 3 for i in range(4)]
+    top, bottom = 228, 724
+    bands = [(246, 150, "blue", "Read · always available"), (410, 152, "orange", "Write · the first call is a preview"),
+             (574, 136, "green", "Write · a second call with apply: true")]
+    for y, h, col, label in bands:
+        c.rect(40, y, 1120, h, 20, fill=t[col], opacity=0.14 if theme == "dark" else 0.07)
+        c.pill(56, y + 12, label.upper(), ink(c, t[col]), 11, 700, pad=12, h=24, fill=t["card"])
+    for x in xs:
+        c.add(f'<line x1="{x}" y1="{top}" x2="{x}" y2="{bottom}" stroke="{t["faint"]}" stroke-width="1.5" stroke-dasharray="2 5" stroke-linecap="round"/>')
+    for x, (name, sub, col) in zip(xs, cols):
+        c.card(x - cw / 2, 150, cw, 78, 18)
+        c.rect(x - cw / 2 + 20, 168, 24, 5, 2.5, fill=t[col])
+        c.text(x - cw / 2 + 20, 197, name, 17, 650, t["text"], spacing=-0.2)
+        c.text(x - cw / 2 + 20, 216, sub, 12.5, 400, t["sub"])
+    blue, orange, green, red = t["blue"], t["orange"], t["green"], t["red"]
+    # read
+    _msg(c, xs[0], xs[1], 312, blue, "tools/call query_elements", 1)
+    _msg(c, xs[1], xs[2], 312, blue, "POST · bearer token", 2)
+    _msg(c, xs[2], xs[3], 312, blue, "ExternalEvent", 3)
+    _msg(c, xs[3], xs[0], 366, blue, "Revit's own JSON · no cache · ids that exist", dashed=True, mono=False)
+    # write, preview
+    _msg(c, xs[0], xs[1], 478, orange, "set_parameter", 4)
+    _msg(c, xs[1], xs[2], 478, orange, "forward", 5)
+    for x, g in ((xs[1], "gate 1 · --allow-writes"), (xs[2], "gate 2 · allowWrites")):
+        c.pill(x, 492, g, ink(c, orange), 11.5, 600, True, pad=10, h=24, anchor="middle", fill=t["card"])
+    c.pill(xs[3], 492, "untouched", t["faint"], 11.5, 600, pad=10, h=24, anchor="middle", fill=t["card"])
+    _msg(c, xs[2], xs[0], 542, orange, "preview: old → new value · applied: false", dashed=True, mono=False)
+    # write, apply
+    _msg(c, xs[0], xs[1], 640, green, "apply: true", 6)
+    _msg(c, xs[1], xs[2], 640, green, "both gates open", 7)
+    _msg(c, xs[2], xs[3], 640, green, "one Transaction → Commit", 8)
+    _msg(c, xs[3], xs[0], 692, green, "applied: true · undo with one Ctrl+Z", dashed=True, mono=False)
+    # timeout rule
+    c.card(40, 740, 1120, 70, 18)
+    c.rect(56, 758, 4, 34, 2, fill=red)
+    c.text(76, 769, "A request that times out is abandoned, and skipped when Revit's thread frees up.", 15, 650, t["text"])
+    c.text(76, 792, "Otherwise a write whose answer was \u201cit did not happen\u201d could quietly happen a minute later, when a modal dialog closed.", 13, 400, t["sub"])
+    return c
+
+
+def make_banner(theme, groups):
+    W, H = 1200, 340
+    names = [n for _, _, g in groups for n in g]
+    writes = groups[-1][2]
+    c = Canvas(W, H, theme, "revit-mcp",
+               f"revit-mcp connects Autodesk Revit to any MCP client: {len(names)} tools, {len(writes)} of them gated writes.")
+    t = c.t
+    c.defs.append(f'<linearGradient id="icon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{t["cyan"]}"/>'
+                  f'<stop offset=".55" stop-color="{t["blue"]}"/><stop offset="1" stop-color="{t["indigo"]}"/></linearGradient>')
+    # app icon: squircle with a stacked-levels glyph
+    c.rect(64, 70, 120, 120, 30, fill="url(#icon)", shadow=True)
+    for i, (w, o) in enumerate(((64, 1), (52, 0.8), (40, 0.6))):
+        y = 150 - i * 22
+        c.add(f'<path d="M{124 - w / 2} {y} L124 {y - 12} L{124 + w / 2} {y}" fill="none" stroke="#ffffff" stroke-opacity="{o}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>')
+    c.text(216, 128, "revit-mcp", 64, 700, t["text"], spacing=-1.8)
+    c.text(218, 168, "Autodesk Revit to any MCP client.", 22, 500, t["text"], spacing=-0.3)
+    c.text(218, 196, "Read live, render photoreal, write one parameter. Undo with Ctrl+Z.", 18, 400, t["sub"])
+    x = 64
+    c.card(x, 248, text_width(f"{len(names)} tools", 13, False, 700) + 28, 30, 15)
+    c.pill(x, 248, f"{len(names)} tools", t["text"], 13, 700, pad=14, h=30, fill="none")
+    x += text_width(f"{len(names)} tools", 13, False, 700) + 28 + 10
+    show = ["revit_status", "query_elements", "list_rooms", "check_clashes", "render_photoreal", "export_model"]
+    for n in show:
+        w = text_width(n, 12.5, True) + 28
+        if x + w > W - 64 - 180:
+            break
+        c.card(x, 248, w, 30, 15)
+        c.pill(x, 248, n, t["sub"], 12.5, 500, True, pad=14, h=30, fill="none")
+        x += w + 10
+    for n in writes:
+        w = text_width(n, 12.5, True) + 28
+        if x + w > W - 64:
+            break
+        c.card(x, 248, w, 30, 15)
+        c.pill(x, 248, n, ink(c, t["orange"]), 12.5, 600, True, pad=14, h=30, fill="none")
+        x += w + 10
+    c.text(64, 306, "MIT · Revit 2024 to 2027 · nothing leaves the workstation", 13, 500, t["faint"])
+    return c
+
+
 if __name__ == "__main__":
     HERE = Path(__file__).resolve().parent.parent
     out = HERE / "assets"
     build(out, "render-pipeline", make_render_pipeline)
     build(out, "safety-lanes", make_lanes)
     build(out, "architecture", make_architecture)
-    build(out, "tool-map", make_toolmap, tool_groups(HERE / "server" / "tools.mjs"))
+    groups = tool_groups(HERE / "server" / "tools.mjs")
+    build(out, "tool-map", make_toolmap, groups)
+    build(out, "call-path", make_call_path)
+    build(out, "banner", make_banner, groups)
