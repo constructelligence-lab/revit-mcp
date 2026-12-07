@@ -6,7 +6,10 @@
 [![Revit](https://img.shields.io/badge/Revit-2025%20%C2%B7%202026%20%C2%B7%202027-0696D7.svg)](#install-the-add-in)
 [![npm](https://img.shields.io/badge/npm-%40constructelligence%2Frevit--mcp-CB3837.svg)](server/README.md)
 
-<img src="assets/banner.svg" alt="revit-mcp — Autodesk Revit to any MCP client" width="100%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
+  <img src="assets/banner-light.svg" alt="revit-mcp — Autodesk Revit to any MCP client: read live, render photoreal, write one parameter, undo with Ctrl+Z" width="100%">
+</picture>
 
 <p align="center"><strong>Connect Autodesk Revit to Claude, Cursor, VS Code and any Model Context Protocol (MCP) client: ask questions of the open BIM model, make photoreal renders and turntables, export PDF, IFC and glTF, and — only if you allow it — make small, previewed, undoable edits.</strong></p>
 
@@ -256,7 +259,10 @@ limits and the settings: [docs/rendering.md](docs/rendering.md).
 
 One call, end to end — the same path for every read, and the two extra steps a write takes:
 
-<img src="assets/call-path.svg" alt="A read goes client to server to add-in to Revit and back; a write is previewed first and only applied with apply true, inside one transaction; a request that times out is abandoned so it cannot apply later" width="100%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/call-path-dark.svg">
+  <img src="assets/call-path-light.svg" alt="A read goes client to server to add-in to Revit and back; a write is previewed first and only applied with apply true, inside one transaction; a request that times out is abandoned so it cannot apply later" width="100%">
+</picture>
 
 
 ```jsonc
