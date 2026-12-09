@@ -150,6 +150,19 @@ where the token is. Full detail, including Revit 2024 and two versions side by s
 
 ## Connect your client
 
+The server is on npm as [`@constructelligence/revit-mcp`](https://www.npmjs.com/package/@constructelligence/revit-mcp), so there is nothing to clone for it (the Revit add-in above is still installed from this repository):
+
+```bash
+claude mcp add revit -- npx -y @constructelligence/revit-mcp        # add --mock to try it without Revit
+```
+
+```json
+{ "mcpServers": { "revit": { "command": "npx",
+  "args": ["-y", "@constructelligence/revit-mcp"] } } }
+```
+
+From a clone instead:
+
 ```json
 { "mcpServers": { "revit": { "command": "node",
   "args": ["/path/to/revit-mcp/server/server.mjs"] } } }
