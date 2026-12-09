@@ -22,6 +22,19 @@ All notable changes to this project are documented here. The format follows
 - Camera: sun position from latitude, date and solar time (`sunPosition`). 10 new tools, 10 new tests (43).
 - `docs/rendering.md`.
 
+### Fixed
+
+- **The server now starts when run through npm's bin symlink.** It compared the symlink path with its own real path,
+  decided it was only being imported and exited silently, so `npx` and `node_modules/.bin/revit-mcp` did nothing.
+  Two tests cover it (run directly, and through a symlink). 45 tests in all.
+
+### Documentation
+
+- A compatibility table by Revit version that separates "compiled against the real API in CI" from "run in a live
+  session", the README badge now matches the supported versions (2024 to 2027), and the misleading npm badge is gone.
+- `assets/demo-*.svg`: an animated session against the sample model, drawn from the real server's responses by
+  `scripts/make_demo.mjs`. Labelled as the sample model, not a live Revit.
+
 ## [0.2.0]
 
 ### Added

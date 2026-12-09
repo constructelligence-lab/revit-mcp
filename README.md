@@ -3,8 +3,8 @@
 [![CI](https://github.com/constructelligence-lab/revit-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/constructelligence-lab/revit-mcp/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%E2%89%A520-brightgreen.svg)](server/package.json)
-[![Revit](https://img.shields.io/badge/Revit-2025%20%C2%B7%202026%20%C2%B7%202027-0696D7.svg)](#install-the-add-in)
-[![npm](https://img.shields.io/badge/npm-%40constructelligence%2Frevit--mcp-CB3837.svg)](server/README.md)
+[![Revit](https://img.shields.io/badge/Revit-2024%20%C2%B7%202025%20%C2%B7%202026%20%C2%B7%202027-0696D7.svg)](#which-revit-versions)
+[![Release](https://img.shields.io/github/v/release/constructelligence-lab/revit-mcp?display_name=tag)](https://github.com/constructelligence-lab/revit-mcp/releases)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
@@ -89,6 +89,13 @@ the model.
 
 ## Try it in 30 seconds (no Revit)
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/demo-dark.svg">
+  <img src="assets/demo-light.svg" alt="An animated terminal session against the sample model: an assistant asks which model is open, gets an overview, reads a door, and is refused when it tries to change a parameter because the server is read-only." width="100%">
+</picture>
+
+<sub>That is the real server answering over MCP against the **sample model**, trimmed. It is not a recording of a live Revit session. Regenerate it with `node scripts/make_demo.mjs`.</sub>
+
 ```sh
 git clone https://github.com/constructelligence-lab/revit-mcp
 cd revit-mcp/server
@@ -123,6 +130,17 @@ copy bin\Release\net8.0-windows\manifest\RevitMcp.addin %APPDATA%\Autodesk\Revit
 ```
 
 Build commands for every release, including the two-step net48 build, are in [addin/README.md](addin/README.md).
+
+### Which Revit versions?
+
+| Revit | Add-in builds for | Compiled against the real Revit API in CI | Run in a live Revit session by the authors |
+| --- | --- | :---: | :---: |
+| 2024 | .NET Framework 4.8 (`net48`, two-step build) | yes | not yet |
+| 2025 | .NET 8 (`net8.0-windows`) | yes | not yet |
+| 2026 | .NET 8 (`net8.0-windows`) | yes | not yet |
+| 2027 | .NET 10 (`net10.0-windows`) | yes | not yet |
+
+"Compiled in CI" means the add-in builds against the genuine Revit reference assemblies, which catches API misuse without a Revit licence. It does not mean it has been exercised inside Revit: the last column is the one to read, and the [honest limits](#pictures-renderings-a-client-can-judge) say the same. If you run it on one of these versions, an issue saying what Revit did is the most useful thing you can send. The server and its 28 tools are tested on Linux, macOS and Windows against the sample model.
 
 Start Revit, open a model, and the **revit-mcp** tab tells you the address, whether writes are allowed, and
 where the token is. Full detail, including Revit 2024 and two versions side by side, in
