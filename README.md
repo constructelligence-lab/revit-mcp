@@ -1,5 +1,7 @@
 # revit-mcp: Revit MCP server for Claude, Cursor and AI assistants
 
+**Guide, sample session and compatibility:** [constructelligence.co/guides/revit-mcp-server/](https://constructelligence.co/guides/revit-mcp-server/) · More tools: [open-source construction tools](https://constructelligence.co/guides/open-source-construction-tools/)
+
 [![CI](https://github.com/constructelligence-lab/revit-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/constructelligence-lab/revit-mcp/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%E2%89%A520-brightgreen.svg)](server/package.json)
