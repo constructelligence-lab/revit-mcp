@@ -1,7 +1,7 @@
 {
   "name": "@constructelligence/revit-mcp",
   "version": "0.3.0",
-  "private": true,
+  "private": false,
   "type": "module",
   "description": "MCP server that connects AI clients to Autodesk Revit through the revit-mcp add-in",
   "license": "MIT",
@@ -56,5 +56,9 @@
     "check-docs.mjs",
     "tools-table.mjs",
     "README.md"
-  ]
+  ],
+  "mcpName": "io.github.constructelligence-lab/revit-mcp",
+  "publishConfig": {
+    "access": "public"
+  }
 }

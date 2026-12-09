@@ -10,6 +10,7 @@
 // only place the Revit API can be touched, and only on Revit's own thread. Nothing here decides what a
 // model contains — every number is Revit's, read live at call time, and every write is a single undoable
 // transaction in the document the user has open. See docs/security.md for what that gate is and is not.
+import { realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
@@ -277,7 +278,14 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
   return 0;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+// npm runs a package's bin through a symlink, so compare real paths: otherwise `npx revit-mcp` imports this file, finds
+// it is "not the entry point" and exits without ever starting the server.
+const isEntryPoint = () => {
+  if (!process.argv[1]) return false;
+  try { return import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href; } catch { return false; }
+};
+
+if (isEntryPoint()) {
   main().catch(error => {
     console.error(`revit-mcp could not start: ${error.message}`);
     process.exit(1);
