@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.constructelligence-lab/revit-mcp",
+  "title": "Revit",
+  "description": "Connect Autodesk Revit to AI assistants: model questions, exports, renders. Read-only by default.",
+  "repository": {
+    "url": "https://github.com/constructelligence-lab/revit-mcp",
+    "source": "github",
+    "subfolder": "server"
+  },
+  "websiteUrl": "https://constructelligence.co/guides/revit-mcp-server/",
+  "version": "0.3.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@constructelligence/revit-mcp",
+      "version": "0.3.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
