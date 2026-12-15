@@ -9,9 +9,11 @@
 [![Release](https://img.shields.io/github/v/release/constructelligence-lab/revit-mcp?display_name=tag)](https://github.com/constructelligence-lab/revit-mcp/releases)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
-  <img src="assets/banner-light.svg" alt="revit-mcp — Autodesk Revit to any MCP client: read live, render photoreal, write one parameter, undo with Ctrl+Z" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/chat-dark.svg">
+  <img src="assets/chat-light.svg" alt="An assistant asks Revit what is in the model (model_overview: 132 elements on 3 levels), what to fix before issue (model_warnings: 5 warnings, listed with element ids), and to renumber an element, which set_parameter refuses because the server is read-only by default" width="100%">
 </picture>
+
+<sub>The real server answering on the built-in **sample model**, not a recording of a live Revit session. [Try it without Revit](#try-it-in-30-seconds-no-revit) · regenerate with `node scripts/make_chat_demo.mjs`.</sub>
 
 <p align="center"><strong>Connect Autodesk Revit to Claude, Cursor, VS Code and any Model Context Protocol (MCP) client: ask questions of the open BIM model, make photoreal renders and turntables, export PDF, IFC and glTF, and — only if you allow it — make small, previewed, undoable edits.</strong></p>
 

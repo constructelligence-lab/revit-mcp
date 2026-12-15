@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- README opens with an animated chat built from the server's real answers on the sample model
+  (`scripts/make_chat_demo.mjs`) instead of the title banner.
+
 ## [0.3.0]
 
 ### Added
